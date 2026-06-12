@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6366f1" />
+  <title>Registros</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f0f1f5;
+      --text: #1a1c23;
+      --text-muted: #6b7280;
+      --border: #e3e5eb;
+      --primary: #6366f1;
+      --primary-hover: #4f51e0;
+      --danger: #ef4444;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-2: #232733;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2c303c;
+      --primary: #818cf8;
+      --primary-hover: #6366f1;
+      --danger: #f87171;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+      padding: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px 24px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .theme-toggle {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      transition: transform 0.15s ease, background 0.3s ease;
+    }
+    .theme-toggle:active { transform: scale(0.92); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    form { display: flex; flex-direction: column; gap: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-left: 4px;
+    }
+
+    input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      color: var(--text);
+      width: 100%;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+    }
+    input::placeholder { color: var(--text-muted); opacity: 0.6; }
+
+    .form-actions { display: flex; gap: 10px; margin-top: 4px; }
+
+    .btn-add {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+    .btn-add:active { transform: scale(0.98); }
+    .btn-add:hover { background: var(--primary-hover); }
+
+    .btn-cancel {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+    .btn-cancel:active { transform: scale(0.98); }
+    .btn-cancel[hidden] { display: none; }
+
+    .list-section { margin-top: 28px; }
+
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+    .list-header h2 { font-size: 1rem; font-weight: 600; }
+    .list-header .count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95rem;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    #search {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px 12px 40px;
+      font-size: 0.95rem;
+      color: var(--text);
+      width: 100%;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+    #search:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+    }
+    #search::placeholder { color: var(--text-muted); opacity: 0.6; }
+
+    ul#list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: pop 0.25s ease;
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .item-desc {
+      font-weight: 600;
+      font-size: 0.95rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .item-date { font-size: 0.72rem; color: var(--text-muted); }
+
+    .item-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .item-amount { font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; margin-right: 4px; }
+
+    .item.editing {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .btn-edit:hover { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+    .btn-del:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
+
+    .empty {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 32px 16px;
+      font-size: 0.9rem;
+    }
+
+    .total-bar {
+      position: sticky;
+      bottom: 16px;
+      margin-top: 24px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 28px color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .total-bar .label { font-size: 0.85rem; opacity: 0.9; font-weight: 500; }
+    .total-bar .value { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Registros</h1>
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">🌙</button>
+  </header>
+
+  <div class="card">
+    <form id="form">
+      <div class="field">
+        <label for="amount">Valor</label>
+        <input type="text" id="amount" inputmode="numeric" autocomplete="off" placeholder="0" required />
+      </div>
+      <div class="field">
+        <label for="desc">Descripción</label>
+        <input type="text" id="desc" placeholder="¿En qué fue?" required />
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" id="cancelEdit" hidden>Cancelar</button>
+        <button type="submit" class="btn-add" id="submitBtn">Registrar</button>
+      </div>
+    </form>
+  </div>
+
+  <section class="list-section">
+    <div class="list-header">
+      <h2>Movimientos</h2>
+      <span class="count" id="count">0</span>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="search" id="search" placeholder="Buscar por valor, descripción o fecha" autocomplete="off" />
+    </div>
+    <ul id="list"></ul>
+    <div class="empty" id="empty">Aún no hay registros.</div>
+  </section>
+
+  <div class="total-bar">
+    <span class="label">Total</span>
+    <span class="value" id="total">$0.00</span>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const amountInput = document.getElementById('amount');
+    const descInput = document.getElementById('desc');
+    const list = document.getElementById('list');
+    const totalEl = document.getElementById('total');
+    const countEl = document.getElementById('count');
+    const emptyEl = document.getElementById('empty');
+    const searchInput = document.getElementById('search');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelEdit');
+    const themeToggle = document.getElementById('themeToggle');
+
+    let searchQuery = '';
+    let editingId = null;
+
+    // Almacenamiento blindado: si localStorage no está disponible
+    // (file://, sandbox, modo privado) seguimos en memoria sin romper la app.
+    const storage = {
+      get(key, fallback) {
+        try { const v = localStorage.getItem(key); return v == null ? fallback : v; }
+        catch (_) { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, value); } catch (_) {}
+      }
+    };
+
+    let records;
+    try { records = JSON.parse(storage.get('records', '[]')); }
+    catch (_) { records = []; }
+    if (!Array.isArray(records)) records = [];
+
+    const fmt = (n) => '$' + Math.round(n).toLocaleString('es-CO');
+
+    // Solo dígitos -> número entero
+    const parseAmount = (str) => parseInt(String(str).replace(/\D/g, ''), 10) || 0;
+    // Número/dígitos -> "1.234.567" con separador de miles
+    const groupThousands = (digits) =>
+      digits ? Number(digits).toLocaleString('es-CO') : '';
+
+    function save() {
+      storage.set('records', JSON.stringify(records));
+    }
+
+    function render() {
+      list.innerHTML = '';
+      let total = 0;
+
+      const q = searchQuery.trim().toLowerCase();
+      // Coincide por descripción, fecha o valor (con o sin separador de miles)
+      const visible = records.filter((r) => {
+        if (!q) return true;
+        const haystack = [
+          r.desc.toLowerCase(),
+          r.date.toLowerCase(),
+          String(r.amount),
+          fmt(r.amount).toLowerCase()
+        ].join(' ');
+        return haystack.includes(q);
+      });
+
+      visible.forEach((r) => {
+        total += r.amount;
+        const li = document.createElement('li');
+        li.className = 'item' + (r.id === editingId ? ' editing' : '');
+        li.innerHTML = `
+          <div class="item-info">
+            <span class="item-desc"></span>
+            <span class="item-date">${r.date}</span>
+          </div>
+          <div class="item-right">
+            <span class="item-amount">${fmt(r.amount)}</span>
+            <button class="icon-btn btn-edit" aria-label="Editar">✎</button>
+            <button class="icon-btn btn-del" aria-label="Eliminar">✕</button>
+          </div>`;
+        li.querySelector('.item-desc').textContent = r.desc;
+        li.querySelector('.btn-edit').addEventListener('click', () => startEdit(r.id));
+        li.querySelector('.btn-del').addEventListener('click', () => {
+          if (r.id === editingId) cancelEdit();
+          records = records.filter((x) => x.id !== r.id);
+          save();
+          render();
+        });
+        list.appendChild(li);
+      });
+
+      totalEl.textContent = fmt(total);
+      countEl.textContent = visible.length;
+      if (visible.length) {
+        emptyEl.style.display = 'none';
+      } else {
+        emptyEl.style.display = 'block';
+        emptyEl.textContent = records.length
+          ? 'Sin resultados para tu búsqueda.'
+          : 'Aún no hay registros.';
+      }
+    }
+
+    // Formatea con separador de miles mientras se escribe
+    amountInput.addEventListener('input', () => {
+      const digits = amountInput.value.replace(/\D/g, '');
+      amountInput.value = groupThousands(digits);
+    });
+
+    // Filtra los registros en tiempo real
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      render();
+    });
+
+    function stamp() {
+      return new Date().toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function startEdit(id) {
+      const r = records.find((x) => x.id === id);
+      if (!r) return;
+      editingId = id;
+      amountInput.value = groupThousands(String(r.amount));
+      descInput.value = r.desc;
+      submitBtn.textContent = 'Actualizar';
+      cancelBtn.hidden = false;
+      render();
+      amountInput.focus();
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      form.reset();
+      submitBtn.textContent = 'Registrar';
+      cancelBtn.hidden = true;
+    }
+
+    cancelBtn.addEventListener('click', () => {
+      cancelEdit();
+      render();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = parseAmount(amountInput.value);
+      const desc = descInput.value.trim();
+      if (amount <= 0 || !desc) return;
+
+      if (editingId !== null) {
+        const r = records.find((x) => x.id === editingId);
+        if (r) {
+          r.amount = amount;
+          r.desc = desc;
+          r.date = stamp() + ' · editado';
+        }
+        cancelEdit();
+      } else {
+        records.unshift({ id: Date.now(), amount, desc, date: stamp() });
+        form.reset();
+      }
+      save();
+      render();
+      amountInput.focus();
+    });
+
+    // Tema
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+      storage.set('theme', theme);
+    }
+    themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    const savedTheme = storage.get('theme', null) ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
+
+    render();
+  </script>
+</body>
+</html>
